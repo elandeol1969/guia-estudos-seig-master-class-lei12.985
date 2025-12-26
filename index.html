@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEIG - Master Class: Lei 12.985/2006</title>
+    <link rel="shortcut icon" href="favicon.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom Chart Container Styling as per requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Base height */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        
+        /* Custom Scrollbar for text areas */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Hierarchy Connector Lines (CSS only, no SVG) */
+        .connector-vertical {
+            width: 2px;
+            background-color: #cbd5e1;
+            margin: 0 auto;
+        }
+        .connector-horizontal {
+            height: 2px;
+            background-color: #cbd5e1;
+            margin: 0 auto;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans leading-relaxed">
+
+    <!-- Chosen Palette: Pernambuco Official & Tech (Navy Blue, Slate Grey, Muted Gold) -->
+    <!-- Application Structure Plan:
+         1. Header: Contextualizes the study session for CPU-PE 2025.
+         2. Dashboard: Quick stats extracted from the Law (Year, Entity, Vacancies).
+         3. Hierarchy Viewer (Core): Explains the relationship between COIG, ATI, and Sectoral units. Critical for understanding the "System" aspect of SEIG.
+         4. ATI Focus: Since the candidate applies for ATI, a dedicated section on the Agency's nature, competencies, and resources.
+         5. Data Lab: Uses Chart.js to visualize the Annex data (Jobs created), making the dry numbers memorable.
+         6. Law Explorer: Searchable text of the law for deep reading.
+         7. Quiz & Glossary: Active recall and definition support.
+         This structure moves from MACRO (System) to MICRO (Agency/Jobs) to PRACTICE (Quiz).
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Section -->
+    <header class="bg-blue-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <h1 class="text-2xl font-bold tracking-tight">SEIG Master Class</h1>
+                <p class="text-blue-200 text-sm">Lei Estadual nº 12.985/2006 | Preparatório CPU-PE 2025</p>
+            </div>
+            <div class="text-right">
+                <div class="text-xs font-semibold uppercase tracking-wider text-blue-300">Cargo Alvo</div>
+                <div class="font-medium">12 - Analista em Gestão de TIC</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 space-y-12">
+
+        <!-- Intro / Overview -->
+        <section id="intro" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <div class="flex-1">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-4">Bem-vindo, Futuro Analista.</h2>
+                    <p class="mb-4 text-slate-600">
+                        Esta aplicação é um estudo técnico aprofundado da <strong>Lei nº 12.985 de 02 de Janeiro de 2006</strong>, que institui o Sistema Estadual de Informática de Governo (SEIG) e cria a Agência Estadual de Tecnologia da Informação (ATI).
+                    </p>
+                    <p class="mb-4 text-slate-600">
+                        Para o cargo de <strong>Analista em Gestão de TIC</strong>, é crucial entender não apenas a letra da lei, mas a <strong>estrutura de governança</strong> que ela estabelece. Você não será apenas um executor técnico, mas parte de um ecossistema planejado de TI Pública.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+                        <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
+                            <span class="block text-xs text-blue-500 font-bold uppercase">Lei Instituidora</span>
+                            <span class="text-xl font-bold text-blue-900">12.985/2006</span>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-lg border-l-4 border-amber-500">
+                            <span class="block text-xs text-amber-600 font-bold uppercase">Entidade Criada</span>
+                            <span class="text-xl font-bold text-amber-900">ATI-PE</span>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-lg border-l-4 border-emerald-500">
+                            <span class="block text-xs text-emerald-600 font-bold uppercase">Foco do Cargo</span>
+                            <span class="text-xl font-bold text-emerald-900">Gestão & Governança</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visualization & Content Choices: 
+             Goal: Explain the Hierarchy of SEIG.
+             Method: CSS-based Org Chart (Cards connected by div lines).
+             Interaction: Clicking a level highlights details about that level.
+             Justification: The law is fundamentally structural. Users need to visualize "Who commands", "Who executes", and "Who implements".
+        -->
+        <section id="structure" class="scroll-mt-24">
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">1</span>
+                    Arquitetura do Sistema (SEIG)
+                </h3>
+                <p class="text-slate-600 mt-2">
+                    O Art. 2º da Lei define a composição do sistema. Entenda a hierarquia de Governança de TI do Estado de Pernambuco. Clique nos cartões para ver as competências legais.
+                </p>
+            </div>
+
+            <div class="bg-slate-100 p-6 rounded-xl border border-slate-200 overflow-hidden">
+                <!-- Org Chart Container -->
+                <div class="flex flex-col items-center space-y-4">
+                    
+                    <!-- Level 1: OSI -->
+                    <div onclick="updateHierarchyDetails('osi')" class="cursor-pointer transition-all hover:scale-105 w-full md:w-2/3 lg:w-1/2 bg-white p-4 rounded-lg shadow-md border-t-4 border-blue-800 text-center group">
+                        <div class="text-xs font-bold text-slate-400 uppercase mb-1">Órgão Superior de Informática (OSI)</div>
+                        <h4 class="text-lg font-bold text-blue-900 group-hover:text-blue-600">COIG</h4>
+                        <p class="text-sm text-slate-500">Conselho de Informática de Governo</p>
+                    </div>
+
+                    <!-- Connector -->
+                    <div class="h-8 w-0.5 bg-slate-300"></div>
+
+                    <!-- Level 2: OEI -->
+                    <div onclick="updateHierarchyDetails('oei')" class="cursor-pointer transition-all hover:scale-105 w-full md:w-2/3 lg:w-1/2 bg-white p-4 rounded-lg shadow-md border-t-4 border-blue-600 text-center group relative z-10">
+                        <div class="text-xs font-bold text-slate-400 uppercase mb-1">Órgão Executivo de Informática (OEI)</div>
+                        <h4 class="text-lg font-bold text-blue-900 group-hover:text-blue-600">ATI - PE</h4>
+                        <p class="text-sm text-slate-500">Agência Estadual de Tecnologia da Informação</p>
+                        <span class="absolute -right-2 -top-2 bg-amber-400 text-amber-900 text-[10px] font-bold px-2 py-1 rounded-full shadow-sm">Seu Local de Trabalho</span>
+                    </div>
+
+                    <!-- Connector Breakdown -->
+                    <div class="flex flex-col items-center w-full">
+                        <div class="h-8 w-0.5 bg-slate-300"></div>
+                        <div class="h-0.5 w-3/4 bg-slate-300"></div> <!-- Horizontal bar -->
+                        <div class="flex justify-around w-3/4">
+                            <div class="h-4 w-0.5 bg-slate-300"></div>
+                            <div class="h-4 w-0.5 bg-slate-300"></div>
+                            <div class="h-4 w-0.5 bg-slate-300"></div>
+                        </div>
+                    </div>
+
+                    <!-- Level 3: OS (Grid) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                        <div onclick="updateHierarchyDetails('os')" class="cursor-pointer bg-white p-3 rounded shadow-sm border border-slate-200 text-center hover:bg-slate-50">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">Órgão Setorial</div>
+                            <div class="font-bold text-slate-700">Comissões de Informática</div>
+                            <div class="text-xs text-slate-500">Secretarias Estaduais</div>
+                        </div>
+                        <div onclick="updateHierarchyDetails('os')" class="cursor-pointer bg-white p-3 rounded shadow-sm border border-slate-200 text-center hover:bg-slate-50">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">Órgão Setorial</div>
+                            <div class="font-bold text-slate-700">Comissões de Informática</div>
+                            <div class="text-xs text-slate-500">Autarquias</div>
+                        </div>
+                        <div onclick="updateHierarchyDetails('os')" class="cursor-pointer bg-white p-3 rounded shadow-sm border border-slate-200 text-center hover:bg-slate-50">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">Órgão Setorial</div>
+                            <div class="font-bold text-slate-700">Comissões de Informática</div>
+                            <div class="text-xs text-slate-500">Fundações</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Dynamic Details Panel -->
+            <div id="hierarchy-details" class="mt-6 bg-blue-50 border border-blue-100 rounded-lg p-6 transition-all duration-300">
+                <h4 id="detail-title" class="text-lg font-bold text-blue-900 mb-2">Selecione um nível acima</h4>
+                <p id="detail-text" class="text-slate-700 text-sm">Clique nos cartões do diagrama para ver a definição legal e as competências de cada camada do SEIG.</p>
+            </div>
+        </section>
+
+        <!-- Visualization & Content Choices:
+             Goal: Analyze the ATI (The Employer).
+             Method: Tabbed Interface.
+             Interaction: Switch between Nature, Purpose, and Resources.
+             Justification: Too much text for one block. Grouping by "Natureza Jurídica" (crucial for exams) vs "Finalidade" aids memorization.
+        -->
+        <section id="ati-details" class="scroll-mt-24">
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
+                    A Autarquia ATI (Seu Empregador)
+                </h3>
+                <p class="text-slate-600 mt-2">
+                    Criada pelo Art. 3º, a ATI não é apenas uma secretaria, é uma <strong>Autarquia Especial</strong>. Entenda as nuances legais que costumam cair em prova.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+                <!-- Tabs -->
+                <div class="flex border-b border-slate-200 bg-slate-50">
+                    <button onclick="openTab('natureza')" class="tab-btn px-6 py-4 text-sm font-bold text-blue-600 border-b-2 border-blue-600 hover:bg-white focus:outline-none transition-colors" data-tab="natureza">Natureza Jurídica</button>
+                    <button onclick="openTab('competencias')" class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 hover:text-blue-600 border-b-2 border-transparent hover:bg-white focus:outline-none transition-colors" data-tab="competencias">Competências (Art. 3º)</button>
+                    <button onclick="openTab('recursos')" class="tab-btn px-6 py-4 text-sm font-bold text-slate-500 hover:text-blue-600 border-b-2 border-transparent hover:bg-white focus:outline-none transition-colors" data-tab="recursos">Patrimônio & Receita</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="p-6 md:p-8 min-h-[300px]">
+                    
+                    <div id="natureza" class="tab-content block">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <h4 class="text-xl font-bold text-slate-800 mb-4">Autarquia sob Regime Especial</h4>
+                                <p class="text-slate-600 mb-4">
+                                    A ATI é dotada de <strong>autonomia administrativa e financeira</strong>, vinculada à Secretaria de Administração (SAD).
+                                </p>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start gap-3">
+                                        <span class="text-green-500 font-bold">✓</span>
+                                        <span class="text-sm text-slate-700"><strong>Personalidade Jurídica:</strong> Direito Público.</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="text-green-500 font-bold">✓</span>
+                                        <span class="text-sm text-slate-700"><strong>Sede e Foro:</strong> Cidade do Recife.</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="text-green-500 font-bold">✓</span>
+                                        <span class="text-sm text-slate-700"><strong>Vinculação:</strong> Secretaria de Administração (SAD). Não é subordinação hierárquica direta, mas vinculação finalística.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="bg-blue-50 p-6 rounded-lg border border-blue-100">
+                                <h5 class="text-sm font-bold text-blue-800 uppercase mb-2">Dica de Prova</h5>
+                                <p class="text-sm text-blue-900 italic">
+                                    "A ATI integra a Administração Indireta, pois é uma Autarquia. Cuidado com questões que afirmam que ela é um órgão da administração direta."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="competencias" class="tab-content hidden">
+                        <h4 class="text-xl font-bold text-slate-800 mb-4">Principais Atribuições</h4>
+                        <p class="text-slate-600 mb-6">Como Analista, você atuará diretamente nestas frentes:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 border border-slate-200 rounded hover:bg-slate-50 transition">
+                                <span class="text-xs font-bold text-purple-600 uppercase">Política</span>
+                                <p class="text-sm font-semibold text-slate-800">Propor e implementar a política de TIC</p>
+                            </div>
+                            <div class="p-4 border border-slate-200 rounded hover:bg-slate-50 transition">
+                                <span class="text-xs font-bold text-blue-600 uppercase">Padronização</span>
+                                <p class="text-sm font-semibold text-slate-800">Definir padrões de Hardware e Software</p>
+                            </div>
+                            <div class="p-4 border border-slate-200 rounded hover:bg-slate-50 transition">
+                                <span class="text-xs font-bold text-amber-600 uppercase">Infraestrutura</span>
+                                <p class="text-sm font-semibold text-slate-800">Gerir a Rede de Comunicação de Dados (RCD)</p>
+                            </div>
+                            <div class="p-4 border border-slate-200 rounded hover:bg-slate-50 transition">
+                                <span class="text-xs font-bold text-emerald-600 uppercase">Operação</span>
+                                <p class="text-sm font-semibold text-slate-800">Operar o Data Center do Estado</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="recursos" class="tab-content hidden">
+                        <h4 class="text-xl font-bold text-slate-800 mb-4">De onde vem o dinheiro?</h4>
+                        <ul class="list-disc list-inside space-y-2 text-slate-700">
+                            <li>Dotações orçamentárias do Estado.</li>
+                            <li>Receitas de convênios, contratos e acordos.</li>
+                            <li>Rendas de bens patrimoniais e aplicações financeiras.</li>
+                            <li><strong>Importante:</strong> Doações, legados e subvenções.</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Visualization & Content Choices:
+             Goal: Visualize Quantitative Data (Annexes).
+             Method: Chart.js Bar Chart.
+             Interaction: Simple hover tooltips.
+             Justification: The law lists specific numbers for "Empregos Permanentes" (30) vs "Cargos Comissionados" (~12). Visualizing this ratio helps understand the agency's reliance on career staff vs appointees.
+        -->
+        <section id="staffing" class="scroll-mt-24">
+             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Context Column -->
+                <div class="lg:col-span-1">
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">3</span>
+                        Quadro de Pessoal
+                    </h3>
+                    <p class="text-slate-600 mt-4 text-sm">
+                        Conforme Anexos da Lei, a estrutura inicial da ATI prevê um corpo técnico enxuto. O gráfico ao lado compara os empregos permanentes (concurso) com a estrutura de direção (comissionados).
+                    </p>
+                    <div class="mt-6 bg-white p-4 rounded border border-slate-200">
+                        <h4 class="font-bold text-slate-800 text-sm mb-2">Analista em Gestão de TIC</h4>
+                        <ul class="text-xs text-slate-600 space-y-1">
+                            <li><strong>Vagas na Lei (Original):</strong> 30</li>
+                            <li><strong>Carga Horária:</strong> 40h Semanais</li>
+                            <li><strong>Requisito:</strong> Nível Superior</li>
+                            <li><strong>Regime:</strong> Estatutário (Lei 6.123/68)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Chart Column -->
+                <div class="lg:col-span-2 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="text-center text-sm font-bold text-slate-500 mb-4">Distribuição de Cargos (Base Lei 12.985 - Anexo I e II)</h4>
+                    <div class="chart-container">
+                        <canvas id="staffChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Law Text Explorer -->
+        <section id="law-explorer" class="scroll-mt-24">
+            <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <span class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">4</span>
+                Explorador da Lei (Texto Integral Comentado)
+            </h3>
+            
+            <div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden flex flex-col h-[500px]">
+                <div class="p-4 bg-slate-100 border-b border-slate-200 flex gap-4">
+                    <input type="text" id="lawSearch" placeholder="Filtrar artigos (ex: 'competência', 'diretoria')..." class="w-full px-4 py-2 rounded border border-slate-300 focus:border-blue-500 focus:outline-none text-sm">
+                </div>
+                <div id="law-content" class="flex-1 overflow-y-auto p-6 space-y-6 custom-scroll font-serif text-slate-700">
+                    <!-- Content populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Exam Simulation -->
+        <section id="quiz" class="bg-gradient-to-br from-blue-900 to-slate-800 rounded-2xl p-8 text-white shadow-xl">
+            <div class="max-w-3xl mx-auto">
+                <h3 class="text-2xl font-bold mb-2">Simulado Rápido: CPU-PE</h3>
+                <p class="text-blue-200 mb-8">Teste seus conhecimentos sobre a estrutura e competências da ATI.</p>
+                
+                <div id="quiz-container">
+                    <div id="question-area" class="mb-6">
+                        <p id="question-text" class="text-lg font-medium mb-4">Carregando pergunta...</p>
+                        <div id="options-area" class="space-y-3">
+                            <!-- Options generated by JS -->
+                        </div>
+                    </div>
+                    <div id="feedback-area" class="hidden p-4 rounded bg-white/10 border border-white/20">
+                        <p id="feedback-text" class="font-bold"></p>
+                        <button onclick="nextQuestion()" class="mt-3 bg-white text-blue-900 px-4 py-2 rounded font-bold hover:bg-blue-50 transition">Próxima Questão</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Glossary -->
+        <section id="glossary" class="scroll-mt-24">
+            <h3 class="text-xl font-bold text-slate-800 mb-6 border-b pb-2">Glossário Técnico (Contexto SEIG)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="glossary-grid">
+                <!-- Generated by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-12 text-sm text-center">
+        <p>Desenvolvido para fins educacionais - Preparação CPU-PE 2025.</p>
+        <p class="mt-2">Baseado na Lei Estadual nº 12.985/2006.</p>
+    </footer>
+
+    <script>
+        // --- DATA STORE ---
+        
+        const hierarchyData = {
+            osi: {
+                title: "COIG - Conselho de Informática de Governo",
+                role: "Nível Estratégico",
+                desc: "Órgão Superior de Informática. Responsável por aprovar as políticas macro de TI, diretrizes orçamentárias gerais e resolver conflitos de competência. É um órgão colegiado (composto por vários membros).",
+                competencies: [
+                    "Aprovar a Política Estadual de Informática.",
+                    "Definir prioridades de investimentos estratégicos.",
+                    "Normatizar o Sistema (SEIG)."
+                ]
+            },
+            oei: {
+                title: "ATI - Agência Estadual de Tecnologia da Informação",
+                role: "Nível Executivo/Operacional",
+                desc: "Autarquia especial. É o braço operacional do SEIG. Executa, fiscaliza, propõe padrões e gerencia a infraestrutura central (Data Center e Rede).",
+                competencies: [
+                    "Propor políticas ao COIG.",
+                    "Executar a gestão da Rede de Governo.",
+                    "Padronizar hardware e software.",
+                    "Realizar aquisições corporativas de TI."
+                ]
+            },
+            os: {
+                title: "Comissões de Informática (Setoriais)",
+                role: "Nível Setorial",
+                desc: "Unidades descentralizadas de TI presentes em cada Secretaria, Autarquia ou Fundação. Responsáveis por executar a TI específica daquele órgão, seguindo as normas da ATI.",
+                competencies: [
+                    "Planejar a TI do seu órgão específico.",
+                    "Executar os planos setoriais.",
+                    "Seguir os padrões técnicos definidos pela ATI."
+                ]
+            }
+        };
+
+        const lawArticles = [
+            { id: "Art. 1", text: "Fica instituído, vinculado à Secretaria de Administração e Reforma do Estado, o Sistema Estadual de Informática de Governo - SEIG...", keywords: ["Sistema", "Vinculado", "SAD"] },
+            { id: "Art. 1-A", text: "Definições: I - Ecossistema de TIC; II - Governança de TIC; III - Gestão de TIC...", keywords: ["Definições", "Governança", "Ecossistema"] },
+            { id: "Art. 2", text: "O SEIG é composto por: I - Órgão Superior (COIG); II - Órgão Executivo (ATI); III - Órgãos Setoriais (Comissões).", keywords: ["Composição", "COIG", "ATI"] },
+            { id: "Art. 3", text: "Fica criada a Agência Estadual de Tecnologia da Informação - ATI, autarquia sob regime especial, com autonomia administrativa e financeira.", keywords: ["Criação", "Autarquia", "Autonomia"] },
+            { id: "Art. 4", text: "Compete à ATI: I - Propor política de informática; II - Definir padrões; III - Gerir a rede de comunicação...", keywords: ["Competência", "Padrões", "Rede"] },
+            { id: "Art. 12", text: "O regime jurídico dos servidores da ATI será o estatutário, regido pela Lei nº 6.123/1968.", keywords: ["Regime Jurídico", "Estatutário"] }
+        ];
+
+        const glossaryTerms = [
+            { term: "Autarquia", def: "Entidade administrativa autônoma, criada por lei, com patrimônio e receita próprios, para executar atividades típicas da administração pública." },
+            { term: "SEIG", def: "Sistema Estadual de Informática de Governo. O conjunto articulado de órgãos (COIG, ATI, Setoriais) que gere a TI em Pernambuco." },
+            { term: "COIG", def: "Conselho de Informática de Governo. Órgão deliberativo superior do sistema." },
+            { term: "Data Center", def: "Centro de Processamento de Dados. Instalação física centralizada onde ficam os servidores e armazenamento de dados do governo." },
+            { term: "Interoperabilidade", def: "Capacidade de diferentes sistemas e organizações trabalharem juntos (trocarem dados) de forma eficaz." },
+            { term: "SAD", def: "Secretaria de Administração. Pasta à qual a ATI é vinculada (mas não subordinada hierarquicamente)." },
+            { term: "Órgão Setorial", def: "Unidades de TI dentro das secretarias (ex: TI da Saúde, TI da Educação). Fazem parte do SEIG." },
+            { term: "TIC", def: "Tecnologia da Informação e Comunicação. Convergência de tecnologias de computação e telecomunicações." }
+        ];
+
+        const quizQuestions = [
+            {
+                q: "Qual é a natureza jurídica da ATI, conforme a Lei 12.985/2006?",
+                options: ["Empresa Pública", "Sociedade de Economia Mista", "Autarquia sob Regime Especial", "Fundação Pública"],
+                correct: 2,
+                explanation: "O Art. 3º define a ATI como Autarquia sob regime especial, com autonomia administrativa e financeira."
+            },
+            {
+                q: "A quem a ATI é vinculada administrativamente?",
+                options: ["Gabinete do Governador", "Secretaria de Administração (SAD)", "Secretaria da Fazenda", "Assembleia Legislativa"],
+                correct: 1,
+                explanation: "A lei vincula o SEIG e a ATI à Secretaria de Administração (SAD)."
+            },
+            {
+                q: "Qual órgão compõe o nível SUPERIOR do SEIG?",
+                options: ["ATI", "Comissões Setoriais", "COIG", "CPL"],
+                correct: 2,
+                explanation: "O Art. 2º define o COIG (Conselho de Informática de Governo) como Órgão Superior."
+            }
+        ];
+
+        // --- UI LOGIC ---
+
+        // 1. Hierarchy Interaction
+        function updateHierarchyDetails(level) {
+            const data = hierarchyData[level];
+            const panel = document.getElementById('hierarchy-details');
+            const title = document.getElementById('detail-title');
+            const text = document.getElementById('detail-text');
+            
+            // Fade out effect
+            panel.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                title.textContent = data.title;
+                
+                let html = `<p class="font-bold text-blue-700 mb-2">${data.role}</p>`;
+                html += `<p class="mb-4">${data.desc}</p>`;
+                html += `<h5 class="font-bold text-sm uppercase text-slate-500 mb-2">Principais Competências:</h5>`;
+                html += `<ul class="list-disc list-inside space-y-1 text-sm text-slate-700">`;
+                data.competencies.forEach(c => html += `<li>${c}</li>`);
+                html += `</ul>`;
+                
+                text.innerHTML = html;
+                panel.style.opacity = '1';
+            }, 200);
+        }
+
+        // 2. Tabs Logic
+        function openTab(tabName) {
+            // Hide all content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('block');
+            });
+            // Show selected
+            document.getElementById(tabName).classList.remove('hidden');
+            document.getElementById(tabName).classList.add('block');
+
+            // Reset buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'border-blue-600');
+                btn.classList.add('text-slate-500', 'border-transparent');
+            });
+            // Highlight active button
+            const activeBtn = document.querySelector(`button[data-tab="${tabName}"]`);
+            activeBtn.classList.add('text-blue-600', 'border-blue-600');
+            activeBtn.classList.remove('text-slate-500', 'border-transparent');
+        }
+
+        // 3. Chart Logic (Chart.js)
+        function initChart() {
+            const ctx = document.getElementById('staffChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Empregos Permanentes (Analistas)', 'Direção & Assessoria', 'Funções Gratificadas'],
+                    datasets: [{
+                        label: 'Quantidade de Vagas (Lei Original)',
+                        data: [30, 3, 9], // Data from snippet: 30 Analysts, 3 CDA-5, 3+6 FGS
+                        backgroundColor: [
+                            'rgba(37, 99, 235, 0.8)', // Blue for permanent
+                            'rgba(245, 158, 11, 0.8)', // Amber for Commissioned
+                            'rgba(16, 185, 129, 0.8)'  // Emerald for Gratified functions
+                        ],
+                        borderColor: [
+                            'rgb(37, 99, 235)',
+                            'rgb(245, 158, 11)',
+                            'rgb(16, 185, 129)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Número de Vagas'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw + ' vagas previstas';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. Law Explorer Logic
+        function renderLawText(filter = "") {
+            const container = document.getElementById('law-content');
+            container.innerHTML = "";
+            
+            const filtered = lawArticles.filter(art => 
+                art.text.toLowerCase().includes(filter.toLowerCase()) || 
+                art.id.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center italic">Nenhum artigo encontrado.</p>`;
+                return;
+            }
+
+            filtered.forEach(art => {
+                const div = document.createElement('div');
+                div.className = "p-4 border-l-4 border-blue-200 hover:border-blue-500 transition-colors bg-white";
+                
+                // Highlight keywords
+                let highlightedText = art.text;
+                if (filter) {
+                    const regex = new RegExp(`(${filter})`, 'gi');
+                    highlightedText = highlightedText.replace(regex, '<span class="bg-yellow-200">$1</span>');
+                }
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-baseline mb-2">
+                        <span class="font-bold text-blue-900">${art.id}</span>
+                        <div class="flex gap-1">
+                            ${art.keywords.map(k => `<span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded uppercase">${k}</span>`).join('')}
+                        </div>
+                    </div>
+                    <p class="text-sm leading-relaxed">${highlightedText}</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        document.getElementById('lawSearch').addEventListener('input', (e) => {
+            renderLawText(e.target.value);
+        });
+
+        // 5. Quiz Logic
+        let currentQ = 0;
+        
+        function renderQuestion() {
+            const q = quizQuestions[currentQ];
+            document.getElementById('question-text').textContent = `${currentQ + 1}. ${q.q}`;
+            
+            const optsDiv = document.getElementById('options-area');
+            optsDiv.innerHTML = "";
+            
+            document.getElementById('feedback-area').classList.add('hidden');
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3 rounded bg-white/10 border border-white/20 hover:bg-white/20 transition text-sm";
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx) {
+            const q = quizQuestions[currentQ];
+            const feedback = document.getElementById('feedback-area');
+            const feedbackText = document.getElementById('feedback-text');
+            
+            feedback.classList.remove('hidden');
+            
+            if (selectedIdx === q.correct) {
+                feedback.className = "p-4 rounded bg-green-500/20 border border-green-400 text-green-100 mt-4";
+                feedbackText.textContent = "Correto! " + q.explanation;
+            } else {
+                feedback.className = "p-4 rounded bg-red-500/20 border border-red-400 text-red-100 mt-4";
+                feedbackText.textContent = "Incorreto. " + q.explanation;
+            }
+        }
+
+        function nextQuestion() {
+            currentQ = (currentQ + 1) % quizQuestions.length;
+            renderQuestion();
+        }
+
+        // 6. Glossary Logic
+        function renderGlossary() {
+            const grid = document.getElementById('glossary-grid');
+            glossaryTerms.sort((a,b) => a.term.localeCompare(b.term)).forEach(item => {
+                const div = document.createElement('div');
+                div.className = "bg-white p-4 rounded shadow-sm border border-slate-100 hover:border-blue-300 transition-colors";
+                div.innerHTML = `
+                    <h5 class="font-bold text-blue-800 mb-1">${item.term}</h5>
+                    <p class="text-xs text-slate-600">${item.def}</p>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            renderLawText();
+            renderQuestion();
+            renderGlossary();
+        });
+
+    </script>
+</body>
+</html>
